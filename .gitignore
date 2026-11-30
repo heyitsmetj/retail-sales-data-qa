@@ -2,15 +2,22 @@
 __pycache__/
 *.py[cod]
 *$py.class
+.pytest_cache/
 
 # Virtual environments
 .venv/
 venv/
 env/
 
+# Generated SQLite database files (recreate with: python load_to_sqlite.py)
+*.db
+*.sqlite
+*.sqlite3
+
 # OS and editor temporary files
 .DS_Store
 Thumbs.db
+Desktop.ini
 *.tmp
 *.temp
 *.bak
@@ -21,6 +28,3 @@ Thumbs.db
 
 # Logs
 *.log
-
-# Note: sales_qa.db is intentionally kept in the repo for quick SQLite inspection,
-# and can be regenerated anytime by running: python load_to_sqlite.py

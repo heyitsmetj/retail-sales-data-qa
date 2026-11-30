@@ -61,6 +61,15 @@ def load_sql_checks(sql_file_path):
     return checks
 
 
+def format_currency_diff(amount):
+    """Format signed dollar differences cleanly (e.g., -$180.00, +$25.00, $0.00)."""
+    if amount > 0:
+        return f"+${amount:.2f}"
+    if amount < 0:
+        return f"-${abs(amount):.2f}"
+    return "$0.00"
+
+
 def evaluate_check(check_id, rows):
     """
     Inspect the rows returned by a SQL check and decide PASS or FAIL.
@@ -207,9 +216,10 @@ def evaluate_check(check_id, rows):
             tgt_total = row["target_total_sales"]
             diff = row["difference"]
             status_tag = "OK" if diff == 0 else "MISMATCH"
+            formatted_diff = format_currency_diff(diff)
             details.append(
                 f"{region:<6} -> Source: ${src_total:>7.2f} | "
-                f"Target: ${tgt_total:>7.2f} | Diff: ${diff:>+7.2f} [{status_tag}]"
+                f"Target: ${tgt_total:>7.2f} | Diff: {formatted_diff:>8} [{status_tag}]"
             )
             if diff != 0:
                 mismatches += 1
@@ -219,7 +229,7 @@ def evaluate_check(check_id, rows):
                     "Expected Result": f"{region} region total sales should equal ${src_total:.2f}",
                     "Actual Result": (
                         f"{region} region total sales is ${tgt_total:.2f} "
-                        f"(difference of ${diff:+.2f})"
+                        f"(difference of {formatted_diff})"
                     ),
                 })
 

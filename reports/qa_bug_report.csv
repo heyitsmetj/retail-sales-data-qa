@@ -8,7 +8,7 @@ BUG-006,Invalid Value (Negative/Zero Price or Quantity),High,Order ORD-1019 shou
 BUG-007,Invalid Date Format,Medium,Order ORD-1037 order_date should follow YYYY-MM-DD format,Order ORD-1037 has order_date = '10/02/2025'
 BUG-008,Missing Record in Target,Critical,Order ORD-1049 from source_sales should exist in target_sales,Order ORD-1049 is missing from target_sales
 BUG-009,Missing Record in Target,Critical,Order ORD-1050 from source_sales should exist in target_sales,Order ORD-1050 is missing from target_sales
-BUG-010,Regional Sales Total Mismatch,Critical,East region total sales should equal $794.00,East region total sales is $614.00 (difference of $-180.00)
-BUG-011,Regional Sales Total Mismatch,Critical,North region total sales should equal $906.00,North region total sales is $931.00 (difference of $+25.00)
-BUG-012,Regional Sales Total Mismatch,Critical,South region total sales should equal $949.00,South region total sales is $869.00 (difference of $-80.00)
-BUG-013,Regional Sales Total Mismatch,Critical,West region total sales should equal $841.00,West region total sales is $901.00 (difference of $+60.00)
+BUG-010,Regional Sales Total Mismatch,Critical,East region total sales should equal $794.00,East region total sales is $614.00 (difference of -$180.00)
+BUG-011,Regional Sales Total Mismatch,Critical,North region total sales should equal $906.00,North region total sales is $931.00 (difference of +$25.00)
+BUG-012,Regional Sales Total Mismatch,Critical,South region total sales should equal $949.00,South region total sales is $869.00 (difference of -$80.00)
+BUG-013,Regional Sales Total Mismatch,Critical,West region total sales should equal $841.00,West region total sales is $901.00 (difference of +$60.00)

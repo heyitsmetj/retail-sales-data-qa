@@ -1,57 +1,73 @@
-# Retail Sales Data Quality & SQL Testing Project
+# Retail Sales Data Quality & SQL Testing
 
-A lightweight, beginner-friendly **Data Quality (QA) & ETL Validation** project built with plain **SQL**, **SQLite**, and **Python** (standard library only — zero external packages required).
+Automated **SQL data quality and ETL reconciliation** checks for retail sales data built with **SQL**, **SQLite**, and **Python** (standard library only — zero external dependencies).
+
+---
 
 ## Project Goal
 
-Simulate a real-world data pipeline check where retail sales data is loaded from a **source file** (`raw_sales_source.csv`) into a **target reporting file** (`target_sales_report.csv`), and validate the loaded data using automated SQL checks to catch:
+Simulate a post-load ETL validation workflow comparing a clean source feed (`raw_sales_source.csv`) against a target reporting extract (`target_sales_report.csv`). Seven SQL checks automatically detect:
 
-- Hidden row-count discrepancies (distinct key count vs. total row count)
-- Missing values (`NULL`s)
+- Hidden row-count discrepancies (`COUNT(DISTINCT order_id)` vs. `COUNT(*)`)
+- Missing required values (`NULL` customer names)
 - Duplicate primary keys (`order_id`)
-- Invalid business values (negative prices or quantities)
-- Non-standard date formats
-- Dropped / missing records between source and target
+- Invalid numeric values (negative or zero price/quantity)
+- Non-standard date formats (anything outside `YYYY-MM-DD`)
+- Dropped records present in source but missing in target (`LEFT JOIN`)
 - Regional revenue mismatches caused by upstream data defects
 
-## Folder Structure
+---
+
+## Repository Structure
 
 ```text
 .
 ├── data/
-│   ├── raw_sales_source.csv        # 50 clean retail sales orders (ORD-1001 to ORD-1050)
-│   └── target_sales_report.csv     # Simulated post-load file with 8 planted data bugs
+│   ├── raw_sales_source.csv          # 50 clean retail orders (ORD-1001 to ORD-1050)
+│   └── target_sales_report.csv       # Simulated target extract with 8 ETL defects
 ├── sql/
-│   └── data_quality_checks.sql     # 7 documented SQL validation queries
+│   └── data_quality_checks.sql       # 7 SQL validation and reconciliation queries
 ├── reports/
-│   └── qa_bug_report.csv           # Auto-generated CSV defect log
-├── load_to_sqlite.py               # Loads both CSVs into sales_qa.db
-├── run_qa_checks.py                # Runs all SQL checks, prints PASS/FAIL, exports CSV report
-├── sales_qa.db                     # Local SQLite database (created by load_to_sqlite.py)
+│   └── qa_bug_report.csv             # Auto-generated CSV defect log
+├── tests/
+│   └── test_qa_checks.py             # Unit tests covering dirty-data detection & zero false positives
+├── load_to_sqlite.py                 # Loads source and target CSVs into local sales_qa.db
+├── run_qa_checks.py                  # Executes SQL checks, prints PASS/FAIL, exports CSV report
+├── LICENSE
 └── README.md
 ```
 
+---
+
 ## How to Run
 
-**Prerequisites:** Python 3.8+ (uses only built-in `csv`, `sqlite3`, and `pathlib` modules).
+**Prerequisites:** Python 3.8+ (uses only built-in `csv`, `sqlite3`, `pathlib`, and `unittest` modules).
 
 1. **Load the CSV files into SQLite:**
    ```bash
    python load_to_sqlite.py
    ```
-   Creates `sales_qa.db` with two tables: `source_sales` and `target_sales`.
+   Creates a local `sales_qa.db` file with `source_sales` and `target_sales` tables.
 
 2. **Run the automated SQL QA checks:**
    ```bash
    python run_qa_checks.py
    ```
-   Executes every query from `sql/data_quality_checks.sql`, prints a clear `PASS` / `FAIL` summary in the terminal, and generates `reports/qa_bug_report.csv`.
+   Runs every query in `sql/data_quality_checks.sql`, prints a `PASS`/`FAIL` report to the terminal, and regenerates `reports/qa_bug_report.csv`.
 
-## Summary of Bugs Caught
+3. **Run the unit test suite:**
+   ```bash
+   python -m unittest discover -s tests -v
+   ```
+   Verifies both **defect detection** (catches all 13 findings on the defective target) and **zero false positives** (passes 7/7 checks when source and target match).
 
-Running `run_qa_checks.py` flags **7 failed checks** and logs **13 defects** in `reports/qa_bug_report.csv` — the **8 root-cause data bugs** plus **5 downstream count/reconciliation impacts**:
+---
 
-### Root-Cause Data Defects (8 Planted Bugs)
+## Summary of Defects Caught
+
+Running `run_qa_checks.py` flags **7 failed checks** and logs **13 defects** in [`reports/qa_bug_report.csv`](./reports/qa_bug_report.csv) — **8 root-cause data defects** plus **5 downstream count and revenue impacts**:
+
+### Root-Cause Data Defects (8 Findings)
 
 | Bug ID | Issue Type | Severity | Order ID | Expected Result | Actual Result |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -64,7 +80,7 @@ Running `run_qa_checks.py` flags **7 failed checks** and logs **13 defects** in 
 | `BUG-008` | Missing Record in Target | Critical | `ORD-1049` | Present in `target_sales` | Missing from `target_sales` |
 | `BUG-009` | Missing Record in Target | Critical | `ORD-1050` | Present in `target_sales` | Missing from `target_sales` |
 
-### Downstream Count & Revenue Reconciliation Impacts (5 Findings)
+### Downstream Count & Revenue Impacts (5 Findings)
 
 | Bug ID | Issue Type | Severity | Expected Result | Actual Result |
 | :--- | :--- | :--- | :--- | :--- |
@@ -74,6 +90,8 @@ Running `run_qa_checks.py` flags **7 failed checks** and logs **13 defects** in 
 | `BUG-012` | Regional Sales Total Mismatch (South) | Critical | $949.00 | $869.00 (diff: -$80.00 from missing `ORD-1050`) |
 | `BUG-013` | Regional Sales Total Mismatch (West) | Critical | $841.00 | $901.00 (diff: +$60.00 from duplicate `ORD-1012`) |
 
-## Key QA Takeaway
+---
 
-Notice that **both tables have 50 total rows**, even though **2 orders are missing** (`ORD-1049`, `ORD-1050`). Because **2 other orders were duplicated** (`ORD-1012`, `ORD-1033`), a basic total-row-count check alone would have looked green. Combining **distinct key counts**, **duplicate detection**, **missing-record `LEFT JOIN`s**, and **regional `SUM` reconciliation** exposes both the root causes and their exact financial impact.
+## Key QA Insight
+
+Both `source_sales` and `target_sales` contain **50 total rows**, even though **2 orders were dropped** (`ORD-1049`, `ORD-1050`). Because **2 other orders were duplicated** (`ORD-1012`, `ORD-1033`), a naive `COUNT(*)` comparison passes silently. Pairing **distinct key counts**, **duplicate detection**, **`LEFT JOIN` completeness checks**, and **regional `SUM` reconciliation** exposes both the root causes and their exact revenue impact.

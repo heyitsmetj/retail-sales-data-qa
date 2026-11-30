@@ -1,0 +1,26 @@
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# OS and editor temporary files
+.DS_Store
+Thumbs.db
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Note: sales_qa.db is intentionally kept in the repo for quick SQLite inspection,
+# and can be regenerated anytime by running: python load_to_sqlite.py

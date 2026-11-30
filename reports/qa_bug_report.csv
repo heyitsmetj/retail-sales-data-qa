@@ -1,0 +1,14 @@
+Bug ID,Issue Type,Severity,Expected Result,Actual Result
+BUG-001,Distinct Order Count Mismatch,High,Target should have 50 unique order_ids,Target has 48 unique order_ids (duplicates masked missing rows)
+BUG-002,Missing Value (NULL Customer Name),Medium,Order ORD-1005 should have a non-null customer_name,Order ORD-1005 has customer_name = NULL
+BUG-003,Missing Value (NULL Customer Name),Medium,Order ORD-1028 should have a non-null customer_name,Order ORD-1028 has customer_name = NULL
+BUG-004,Duplicate Order ID,High,Order ORD-1012 should appear exactly 1 time,Order ORD-1012 appears 2 times
+BUG-005,Duplicate Order ID,High,Order ORD-1033 should appear exactly 1 time,Order ORD-1033 appears 2 times
+BUG-006,Invalid Value (Negative/Zero Price or Quantity),High,Order ORD-1019 should have unit_price > 0 and quantity > 0,Order ORD-1019 has quantity=2 and unit_price=-45.00
+BUG-007,Invalid Date Format,Medium,Order ORD-1037 order_date should follow YYYY-MM-DD format,Order ORD-1037 has order_date = '10/02/2025'
+BUG-008,Missing Record in Target,Critical,Order ORD-1049 from source_sales should exist in target_sales,Order ORD-1049 is missing from target_sales
+BUG-009,Missing Record in Target,Critical,Order ORD-1050 from source_sales should exist in target_sales,Order ORD-1050 is missing from target_sales
+BUG-010,Regional Sales Total Mismatch,Critical,East region total sales should equal $794.00,East region total sales is $614.00 (difference of $-180.00)
+BUG-011,Regional Sales Total Mismatch,Critical,North region total sales should equal $906.00,North region total sales is $931.00 (difference of $+25.00)
+BUG-012,Regional Sales Total Mismatch,Critical,South region total sales should equal $949.00,South region total sales is $869.00 (difference of $-80.00)
+BUG-013,Regional Sales Total Mismatch,Critical,West region total sales should equal $841.00,West region total sales is $901.00 (difference of $+60.00)
